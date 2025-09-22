@@ -1,31 +1,35 @@
-import React, { useEffect } from 'react';
-import { Platform, Button } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
 import { AudioSession, SourceType } from 'bitmovin-player-react-native';
-import ExamplesList from './screens/ExamplesList';
+import * as Device from 'expo-device';
+import React, { useEffect } from 'react';
+import { Button, Platform } from 'react-native';
+import { AuthProvider } from './contexts/AuthContext';
+import BackgroundPlayback from './screens/BackgroundPlayback';
 import BasicAds from './screens/BasicAds';
 import BasicAnalytics from './screens/BasicAnalytics';
+import BasicDrmPlayback from './screens/BasicDrmPlayback';
+import BasicFullscreenHandling from './screens/BasicFullscreenHandling';
+import BasicPictureInPicture from './screens/BasicPictureInPicture';
 import BasicPlayback from './screens/BasicPlayback';
 import BasicTvPlayback from './screens/BasicTvPlayback';
-import BasicDrmPlayback from './screens/BasicDrmPlayback';
-import SubtitlePlayback from './screens/SubtitlePlayback';
-import ProgrammaticTrackSelection from './screens/ProgrammaticTrackSelection';
-import CustomPlaybackForm from './screens/CustomPlaybackForm';
-import CustomPlayback from './screens/CustomPlayback';
-import BasicPictureInPicture from './screens/BasicPictureInPicture';
+import Casting from './screens/Casting';
 import CustomHtmlUi from './screens/CustomHtmlUi';
-import BasicFullscreenHandling from './screens/BasicFullscreenHandling';
+import CustomPlayback from './screens/CustomPlayback';
+import CustomPlaybackForm from './screens/CustomPlaybackForm';
+import ExamplesList from './screens/ExamplesList';
+import OfflinePlayback from './screens/OfflinePlayback';
+import OfflineViewer from './screens/OfflineViewer';
+import ProgrammaticTrackSelection from './screens/ProgrammaticTrackSelection';
+import SubtitlePlayback from './screens/SubtitlePlayback';
+import SystemUI from './screens/SystemUi';
 // Import LandscapeFullscreenHandling only on non-TV platforms
 const LandscapeFullscreenHandling = Platform.isTV
   ? () => null
   : require('./screens/LandscapeFullscreenHandling').default;
-import SystemUI from './screens/SystemUi';
-import OfflinePlayback from './screens/OfflinePlayback';
-import Casting from './screens/Casting';
-import BackgroundPlayback from './screens/BackgroundPlayback';
-import * as Device from 'expo-device';
 
 export type RootStackParamsList = {
   ExamplesList: {
@@ -52,6 +56,7 @@ export type RootStackParamsList = {
   ProgrammaticTrackSelection: undefined;
   CustomPlaybackForm: undefined;
   OfflinePlayback: undefined;
+  OfflineViewer: undefined;
   CustomPlayback: {
     licenseKey: string;
     streamURL: string;
@@ -141,6 +146,10 @@ export default function App() {
         title: 'Offline playback',
         routeName: 'OfflinePlayback',
       });
+      stackParams.data.push({
+        title: 'Offline viewer',
+        routeName: 'OfflineViewer',
+      });
     }
   }
 
@@ -174,142 +183,151 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer>
-      <RootStack.Navigator
-        screenOptions={{
-          headerShown: !Platform.isTV,
-        }}
-        initialRouteName="ExamplesList"
-      >
-        <RootStack.Screen
-          name="ExamplesList"
-          component={ExamplesList}
-          options={({ navigation }) => ({
-            title: 'Examples',
-            // eslint-disable-next-line react/no-unstable-nested-components
-            headerRight: !Platform.isTV
-              ? () => (
-                  <Button
-                    title="Custom"
-                    onPress={() => {
-                      navigation.navigate('CustomPlaybackForm');
-                    }}
-                  />
-                )
-              : undefined,
-          })}
-          initialParams={stackParams}
-        />
-        <RootStack.Screen
-          name="BasicAds"
-          component={BasicAds}
-          options={{ title: 'Basic Ads' }}
-        />
-        <RootStack.Screen
-          name="BasicAnalytics"
-          component={BasicAnalytics}
-          options={{ title: 'Basic Analytics' }}
-        />
-        <RootStack.Screen
-          name="BasicPlayback"
-          component={BasicPlayback}
-          options={{ title: 'Basic playback' }}
-        />
-        {isAndroidTV && (
+    <AuthProvider>
+      <NavigationContainer>
+        <RootStack.Navigator
+          screenOptions={{
+            headerShown: !Platform.isTV,
+          }}
+          initialRouteName="ExamplesList"
+        >
           <RootStack.Screen
-            name="BasicTvPlayback"
-            component={BasicTvPlayback}
-            options={{ title: 'Basic TV playback' }}
-          />
-        )}
-        <RootStack.Screen
-          name="BasicDrmPlayback"
-          component={BasicDrmPlayback}
-          options={{ title: 'Basic Drm playback' }}
-        />
-        <RootStack.Screen
-          name="SubtitlePlayback"
-          component={SubtitlePlayback}
-          options={{ title: 'Subtitle and captions' }}
-        />
-        <RootStack.Screen
-          name="ProgrammaticTrackSelection"
-          component={ProgrammaticTrackSelection}
-          options={{ title: 'Programmatic Track Selection' }}
-        />
-        {!isTVOS && (
-          <RootStack.Screen
-            name="OfflinePlayback"
-            component={OfflinePlayback}
-            options={{ title: 'Offline Playback' }}
-          />
-        )}
-        {!Platform.isTV && (
-          <RootStack.Screen
-            name="CustomPlaybackForm"
-            component={CustomPlaybackForm}
-            options={{ title: 'Custom playback' }}
-          />
-        )}
-        {!Platform.isTV && (
-          <RootStack.Screen
-            name="CustomPlayback"
-            component={CustomPlayback}
-            options={{ title: 'Custom playback' }}
-          />
-        )}
-        {!isTVOSSimulator && !isIOSSimulator && (
-          <RootStack.Screen
-            name="BasicPictureInPicture"
-            component={BasicPictureInPicture}
-            options={{
-              title: 'Basic Picture in Picture',
+            name="ExamplesList"
+            component={ExamplesList}
+            options={({ navigation }) => ({
+              title: 'Examples',
               // eslint-disable-next-line react/no-unstable-nested-components
-              headerRight: () => <Button title="Enter PiP" />,
-            }}
+              headerRight: !Platform.isTV
+                ? () => (
+                    <Button
+                      title="Custom"
+                      onPress={() => {
+                        navigation.navigate('CustomPlaybackForm');
+                      }}
+                    />
+                  )
+                : undefined,
+            })}
+            initialParams={stackParams}
           />
-        )}
-        {!isTVOS && (
           <RootStack.Screen
-            name="CustomHtmlUi"
-            component={CustomHtmlUi}
-            options={{ title: 'Custom HTML UI' }}
+            name="BasicAds"
+            component={BasicAds}
+            options={{ title: 'Basic Ads' }}
           />
-        )}
-        {!Platform.isTV && (
           <RootStack.Screen
-            name="BasicFullscreenHandling"
-            component={BasicFullscreenHandling}
-            options={{ title: 'Basic Fullscreen Handling' }}
+            name="BasicAnalytics"
+            component={BasicAnalytics}
+            options={{ title: 'Basic Analytics' }}
           />
-        )}
-        {!Platform.isTV && (
           <RootStack.Screen
-            name="LandscapeFullscreenHandling"
-            component={LandscapeFullscreenHandling}
-            options={{ title: 'Lanscape Fullscreen Handling' }}
+            name="BasicPlayback"
+            component={BasicPlayback}
+            options={{ title: 'Basic playback' }}
           />
-        )}
-        {Platform.OS === 'ios' && (
+          {isAndroidTV && (
+            <RootStack.Screen
+              name="BasicTvPlayback"
+              component={BasicTvPlayback}
+              options={{ title: 'Basic TV playback' }}
+            />
+          )}
           <RootStack.Screen
-            name="SystemUI"
-            component={SystemUI}
-            options={{ title: 'System UI' }}
+            name="BasicDrmPlayback"
+            component={BasicDrmPlayback}
+            options={{ title: 'Basic Drm playback' }}
           />
-        )}
-        {!Platform.isTV && (
           <RootStack.Screen
-            name="Casting"
-            component={Casting}
-            options={{ title: 'Casting' }}
+            name="SubtitlePlayback"
+            component={SubtitlePlayback}
+            options={{ title: 'Subtitle and captions' }}
           />
-        )}
-        <RootStack.Screen
-          name="BackgroundPlayback"
-          component={BackgroundPlayback}
-          options={{ title: 'Background Playback' }}
-        />
-      </RootStack.Navigator>
-    </NavigationContainer>
+          <RootStack.Screen
+            name="ProgrammaticTrackSelection"
+            component={ProgrammaticTrackSelection}
+            options={{ title: 'Programmatic Track Selection' }}
+          />
+          {!isTVOS && (
+            <RootStack.Screen
+              name="OfflinePlayback"
+              component={OfflinePlayback}
+              options={{ title: 'Offline Playback' }}
+            />
+          )}
+          {!isTVOS && (
+            <RootStack.Screen
+              name="OfflineViewer"
+              component={OfflineViewer}
+              options={{ title: 'Offline Viewer (Custom)' }}
+            />
+          )}
+          {!Platform.isTV && (
+            <RootStack.Screen
+              name="CustomPlaybackForm"
+              component={CustomPlaybackForm}
+              options={{ title: 'Custom playback' }}
+            />
+          )}
+          {!Platform.isTV && (
+            <RootStack.Screen
+              name="CustomPlayback"
+              component={CustomPlayback}
+              options={{ title: 'Custom playback' }}
+            />
+          )}
+          {!isTVOSSimulator && !isIOSSimulator && (
+            <RootStack.Screen
+              name="BasicPictureInPicture"
+              component={BasicPictureInPicture}
+              options={{
+                title: 'Basic Picture in Picture',
+                // eslint-disable-next-line react/no-unstable-nested-components
+                headerRight: () => <Button title="Enter PiP" />,
+              }}
+            />
+          )}
+          {!isTVOS && (
+            <RootStack.Screen
+              name="CustomHtmlUi"
+              component={CustomHtmlUi}
+              options={{ title: 'Custom HTML UI' }}
+            />
+          )}
+          {!Platform.isTV && (
+            <RootStack.Screen
+              name="BasicFullscreenHandling"
+              component={BasicFullscreenHandling}
+              options={{ title: 'Basic Fullscreen Handling' }}
+            />
+          )}
+          {!Platform.isTV && (
+            <RootStack.Screen
+              name="LandscapeFullscreenHandling"
+              component={LandscapeFullscreenHandling}
+              options={{ title: 'Lanscape Fullscreen Handling' }}
+            />
+          )}
+          {Platform.OS === 'ios' && (
+            <RootStack.Screen
+              name="SystemUI"
+              component={SystemUI}
+              options={{ title: 'System UI' }}
+            />
+          )}
+          {!Platform.isTV && (
+            <RootStack.Screen
+              name="Casting"
+              component={Casting}
+              options={{ title: 'Casting' }}
+            />
+          )}
+          <RootStack.Screen
+            name="BackgroundPlayback"
+            component={BackgroundPlayback}
+            options={{ title: 'Background Playback' }}
+          />
+        </RootStack.Navigator>
+      </NavigationContainer>
+    </AuthProvider>
   );
 }
